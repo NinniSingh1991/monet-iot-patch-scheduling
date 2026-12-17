@@ -1,0 +1,13 @@
+cls,policy,lam,carbon_g,exposure
+kev,immediate,30.0,4416,195.23
+kev,immediate+mcast,30.0,1233,133.33
+kev,proposed-forecast,30.0,1055,147.86
+kev,"forecast, no mcast",30.0,3533,189.64
+high,immediate,100.0,4661,92.09
+high,immediate+mcast,100.0,1306,62.98
+high,proposed-forecast,100.0,1138,66.73
+high,"forecast, no mcast",100.0,3974,87.04
+other,immediate,10000.0,4867,0.37
+other,immediate+mcast,10000.0,1330,0.25
+other,proposed-forecast,10000.0,1081,0.31
+other,"forecast, no mcast",10000.0,3523,0.39

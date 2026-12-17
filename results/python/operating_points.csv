@@ -1,0 +1,10 @@
+cls,family,lam,exposure_ref,meets_cap
+high,oracle,100.0,immediate+mcast,True
+high,proposed-forecast,100.0,immediate+mcast,True
+high,proposed-online,30000.0,immediate+mcast,True
+kev,oracle,30.0,immediate+mcast,True
+kev,proposed-forecast,30.0,immediate+mcast,True
+kev,proposed-online,1000.0,immediate+mcast,True
+other,oracle,10000.0,immediate+mcast,True
+other,proposed-forecast,10000.0,immediate+mcast,True
+other,proposed-online,100000.0,immediate+mcast,True

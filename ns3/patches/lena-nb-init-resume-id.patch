@@ -1,0 +1,14 @@
+Initialise UeManager::m_resumeId to 0. LENA-NB left it unset until the first suspend,
+and lena-nb-resume-race.patch compares it to find the UE that owns a resume ID; an
+unset value could match by chance and make results depend on leftover memory.
+Applied after the other three patches, file src/lte/model/lte-enb-rrc.cc.
+--- a/model/lte-enb-rrc.cc
++++ b/model/lte-enb-rrc.cc
+@@ -186,6 +186,7 @@
+   : m_lastAllocatedDrbid (0),
+     m_rnti (rnti),
+     m_imsi (0),
++    m_resumeId (0),
+     m_componentCarrierId (componentCarrierId),
+     m_lastRrcTransactionIdentifier (0),
+     m_rrc (rrc),

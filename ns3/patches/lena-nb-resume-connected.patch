@@ -1,0 +1,18 @@
+Fix an abort in RRC connection resume (NB-IoT, eNB side). A resume request could reach
+a UE context that the eNB still held as CONNECTED_NORMALLY, because the UE had
+suspended while the eNB side had not yet switched the context; LENA-NB then stopped
+with "method unexpected in state CONNECTED_NORMALLY". The request is now handled as
+a resume of that context. Runs that never reach this state are unchanged.
+Applied after lena-nb-resume-race.patch, file src/lte/model/lte-enb-rrc.cc.
+--- a/model/lte-enb-rrc.cc
++++ b/model/lte-enb-rrc.cc
+@@ -1091,6 +1091,9 @@
+     {
+     case IDLE_SUSPEND_PSM:
+     case IDLE_SUSPEND_EDRX:
++    // The UE suspended while the eNB context was still connected (suspension overtaken
++    // by new activity in the same subframe window): resume it like a suspended context.
++    case CONNECTED_NORMALLY:
+       {
+         m_connectionRequestTimeout.Cancel ();
+ 

@@ -1,0 +1,13 @@
+ns3/work/
+__pycache__/
+*.pyc
+.venv/
+results/ns3/*_dl/
+*_Spectral_*.log
+results/ns3/old/
+paper/
+PLAN.md
+figures/*.pdf
+figures/*.png
+results/python/*.log
+figures/

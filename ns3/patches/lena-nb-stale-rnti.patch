@@ -1,0 +1,22 @@
+Guard the eNB data (in)activity notifications against an RNTI whose UE context is
+already gone (UE released or suspended before the scheduled notification fired).
+Without it, any scenario with several NB-IoT UEs exchanging downlink data crashes
+with a null UeManager in UeManager::NotifyDataInactivitySchedulerNb.
+Applied on top of tudo-cni/ns3-lena-nb 709a3300 (ns-3.32), file src/lte/model/lte-enb-rrc.cc.
+--- a/model/lte-enb-rrc.cc
++++ b/model/lte-enb-rrc.cc
+@@ -3179,6 +3179,7 @@
+ LteEnbRrc::DoNotifyDataInactivitySchedulerNb(uint16_t rnti)
+ {
+   NS_LOG_FUNCTION (this << (uint32_t) rnti);
++  if (!HasUeManager (rnti)) { return; }
+   Ptr<UeManager> ueManager = GetUeManagerbyRnti(rnti);
+   ueManager->NotifyDataInactivitySchedulerNb();
+ }
+@@ -3186,6 +3187,7 @@
+ LteEnbRrc::DoNotifyDataActivitySchedulerNb(uint16_t rnti)
+ {
+   NS_LOG_FUNCTION (this << (uint32_t) rnti);
++  if (!HasUeManager (rnti)) { return; }
+   Ptr<UeManager> ueManager = GetUeManagerbyRnti(rnti);
+   ueManager->NotifyDataActivitySchedulerNb();

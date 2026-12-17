@@ -1,0 +1,62 @@
+name: ns3-crosscheck
+# Builds ns-3.32 + LENA-NB on Ubuntu 20.04 and runs the patch-download scenarios
+# listed in the "runs" input (one per line: <tag> <ns-3 arguments>).
+# A tag starting with gdb_ runs that scenario under gdb and prints a backtrace;
+# norand_ runs it with address-space randomisation off; vg_ runs it under valgrind.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "One run per line: <tag> <args>"
+        required: true
+        default: "pilot_n20_p0 --numUes=20 --patchBytes=0 --seed=1\npilot_n20_p50k --numUes=20 --patchBytes=51200 --seed=1"
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    container: ubuntu:20.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      NS3_WORK: /opt/ns3work
+    steps:
+      - name: Tools
+        run: apt-get update -qq && apt-get install -y -qq g++ python3 git wget bzip2 ca-certificates gdb patch valgrind util-linux >/dev/null
+      - uses: actions/checkout@v4
+      - name: Restore ns-3 build
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/ns3work
+          key: ns3-332-release-lena-709a330-winner-29381fb-${{ hashFiles('ns3/patch-download.cc', 'ns3/build.sh', 'ns3/patches/*') }}
+          restore-keys: ns3-332-release-lena-709a330-winner-29381fb-
+      - name: Build
+        run: bash ns3/build.sh
+      # Saved right after the build, so a failing scenario does not throw the build away.
+      - name: Save ns-3 build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/ns3work
+          key: ns3-332-release-lena-709a330-winner-29381fb-${{ hashFiles('ns3/patch-download.cc', 'ns3/build.sh', 'ns3/patches/*') }}
+      - name: Run scenarios
+        shell: bash
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: |
+          fail=0
+          while read -r tag args; do
+            [ -z "$tag" ] && continue
+            echo "=== $tag $args"
+            case "$tag" in
+              gdb_*) GDB=1 bash ns3/run.sh "$tag" $args ;;
+              norand_*) WRAP="setarch $(uname -m) -R" bash ns3/run.sh "$tag" $args || fail=1 ;;
+              vg_*) WRAP="valgrind --error-limit=no --num-callers=30 --track-origins=yes --log-file=$PWD/results/ns3/${tag}_valgrind.txt" bash ns3/run.sh "$tag" $args || fail=1 ;;
+              *) bash ns3/run.sh "$tag" $args || fail=1 ;;
+            esac
+          done <<< "$(printf '%b\n' "$RUNS")"
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ns3-results-${{ github.run_id }}
+          path: results/ns3/

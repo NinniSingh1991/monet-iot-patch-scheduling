@@ -1,0 +1,24 @@
+Fix out-of-range reads in NbiotScheduler::ScheduleNpdcchMessage (random-access response
+loop). After a Msg3 uplink grant the iterator was advanced before the grant was
+recorded, so lastUl was stored for the next RAR entry, or read past the end of the
+vector and stored under an arbitrary RNTI. The erase branch now also takes the
+iterator that erase returns. Found with valgrind ("Invalid read of size 2"); the
+garbage RNTI made runs with identical seeds give different results.
+File src/lte/model/nb-iot-scheduler.cc.
+--- a/model/nb-iot-scheduler.cc
++++ b/model/nb-iot-scheduler.cc
+@@ -525,12 +525,12 @@
+                               //NS_BUILD_DEBUG (std::cout << ulgrant.second.second[i] << " ");
+                             }
+                           //NS_BUILD_DEBUG (std::cout << std::endl);
+-                          ++rar;
+                           m_rntiUeConfigMap[rar->cellRnti].lastUl = ulgrant.second.second.back ();
++                          ++rar;
+                         }
+                       else
+                         {
+-                          message.rars.erase (rar);
++                          rar = message.rars.erase (rar);
+                           // Stuff if cant schedule npusch
+                         }
+                     }
